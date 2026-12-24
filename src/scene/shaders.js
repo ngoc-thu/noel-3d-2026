@@ -1,6 +1,5 @@
-// Photorealistic & Fine-Art GLSL Shaders for Lumière Noël 2026
+// Hyper-Realistic Photographic GLSL Shaders for Lumière Noël 2026
 
-// 1. Deep Arctic Night Sky Dome with Natural Horizon Mist & Zenith Depth
 export const skyDomeVertexShader = /* glsl */ `
   varying vec3 vWorldDir;
   void main() {
@@ -18,15 +17,13 @@ export const skyDomeFragmentShader = /* glsl */ `
 
   void main() {
     float h = clamp(vWorldDir.y, 0.0, 1.0);
-    vec3 col = mix(uHorizonColor, uZenithColor, pow(h, 0.55));
-    // Soft moonlit atmospheric horizon scattering band
-    float horizonGlow = exp(-abs(vWorldDir.y) * 9.5);
-    col += uMistGlowColor * horizonGlow * 0.24;
+    vec3 col = mix(uHorizonColor, uZenithColor, pow(h, 0.52));
+    float horizonBand = exp(-abs(vWorldDir.y) * 8.5);
+    col += uMistGlowColor * horizonBand * 0.22;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-// 2. Volumetric FBM Aurora Borealis Curtains
 export const auroraVertexShader = /* glsl */ `
   uniform float uTime;
   varying vec2 vUv;
@@ -34,10 +31,10 @@ export const auroraVertexShader = /* glsl */ `
   void main() {
     vUv = uv;
     vec3 pos = position;
-    float w1 = sin(pos.x * 0.075 + uTime * 0.3) * 4.5;
-    float w2 = cos(pos.x * 0.16 - uTime * 0.2 + uv.y * 2.4) * 2.2;
+    float w1 = sin(pos.x * 0.07 + uTime * 0.28) * 4.6;
+    float w2 = cos(pos.x * 0.15 - uTime * 0.19 + uv.y * 2.3) * 2.2;
     pos.z += w1 + w2;
-    pos.y += sin(pos.x * 0.055 + uTime * 0.18) * 1.9;
+    pos.y += sin(pos.x * 0.05 + uTime * 0.16) * 1.9;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
 `;
@@ -77,22 +74,21 @@ export const auroraFragmentShader = /* glsl */ `
   }
 
   void main() {
-    float flow = fbm(vec2(vUv.x * 6.0 + uTime * 0.07, vUv.y * 1.6 - uTime * 0.04));
-    float rays = fbm(vec2(vUv.x * 28.0 - uTime * 0.11 + flow * 1.9, vUv.y * 0.55));
-    float curtain = smoothstep(0.24, 0.88, flow * 0.52 + rays * 0.68);
+    float flow = fbm(vec2(vUv.x * 5.8 + uTime * 0.06, vUv.y * 1.5 - uTime * 0.04));
+    float rays = fbm(vec2(vUv.x * 28.0 - uTime * 0.1 + flow * 1.9, vUv.y * 0.5));
+    float curtain = smoothstep(0.26, 0.88, flow * 0.5 + rays * 0.68);
 
-    float vFade = smoothstep(0.0, 0.16, vUv.y) * pow(1.0 - vUv.y, 1.65);
+    float vFade = smoothstep(0.0, 0.16, vUv.y) * pow(1.0 - vUv.y, 1.7);
     float hFade = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
 
     vec3 col = mix(uColorA, uColorB, smoothstep(0.12, 0.65, vUv.y + flow * 0.16));
     col = mix(col, uColorC, smoothstep(0.58, 0.96, vUv.y));
 
-    float alpha = curtain * vFade * hFade * 0.62;
-    gl_FragColor = vec4(col * 1.38, alpha);
+    float alpha = curtain * vFade * hFade * 0.56;
+    gl_FragColor = vec4(col * 1.32, alpha);
   }
 `;
 
-// 3. Natural Twinkling Starfield
 export const starfieldVertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uPixelRatio;
@@ -104,10 +100,10 @@ export const starfieldVertexShader = /* glsl */ `
 
   void main() {
     vColor = aColor;
-    float twinkle = 0.45 + 0.55 * sin(uTime * (0.9 + mod(aPhase, 2.2)) + aPhase * 6.2831);
+    float twinkle = 0.48 + 0.52 * sin(uTime * (0.9 + mod(aPhase, 2.2)) + aPhase * 6.2831);
     vTwinkle = twinkle;
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uPixelRatio * (0.65 + 0.5 * twinkle) * (300.0 / max(-mvPosition.z, 12.0));
+    gl_PointSize = aSize * uPixelRatio * (0.65 + 0.45 * twinkle) * (290.0 / max(-mvPosition.z, 12.0));
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -120,14 +116,14 @@ export const starfieldFragmentShader = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     float d = length(c);
     if (d > 0.5) discard;
-    float core = exp(-d * 9.5);
-    float crossSpark = exp(-abs(c.x) * 32.0) * exp(-abs(c.y) * 6.0)
-                     + exp(-abs(c.y) * 32.0) * exp(-abs(c.x) * 6.0);
-    gl_FragColor = vec4(vColor * (1.1 + vTwinkle * 0.45), (core + crossSpark * 0.35) * vTwinkle);
+    float core = exp(-d * 9.8);
+    float crossSpark = exp(-abs(c.x) * 34.0) * exp(-abs(c.y) * 6.0)
+                     + exp(-abs(c.y) * 34.0) * exp(-abs(c.x) * 6.0);
+    gl_FragColor = vec4(vColor * (1.05 + vTwinkle * 0.4), (core + crossSpark * 0.3) * vTwinkle);
   }
 `;
 
-// 4. Photorealistic Warm Fairy-Light Bulbs & Delicate Golden Stardust on Real Spruce Tree
+// Photorealistic Warm Filament Christmas Bulbs + Subtle Magical Floating Motes
 export const treeLightsVertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uPixelRatio;
@@ -135,7 +131,7 @@ export const treeLightsVertexShader = /* glsl */ `
   attribute float aHeight;
   attribute float aSize;
   attribute float aPhase;
-  attribute float aKind; // 0 = nestled warm LED bulb, 1 = delicate floating stardust mote
+  attribute float aKind;
   varying float vPulse;
   varying float vKind;
   varying float vPhase;
@@ -146,21 +142,19 @@ export const treeLightsVertexShader = /* glsl */ `
     vec3 pos = position;
 
     if (aKind > 0.5) {
-      // Subtle rising/drifting golden motes around the boughs
-      float drift = uTime * 0.45 + aPhase * 20.0;
-      pos.x += sin(drift) * 0.14 + uMouse.x * 0.15 * aHeight;
-      pos.z += cos(drift * 0.85) * 0.14 + uMouse.y * 0.15 * aHeight;
-      pos.y += sin(uTime * 0.9 + aPhase * 15.0) * 0.12;
+      float drift = uTime * 0.42 + aPhase * 20.0;
+      pos.x += sin(drift) * 0.14 + uMouse.x * 0.14 * aHeight;
+      pos.z += cos(drift * 0.85) * 0.14 + uMouse.y * 0.14 * aHeight;
+      pos.y += sin(uTime * 0.85 + aPhase * 15.0) * 0.12;
     }
 
-    // Natural gentle Christmas bulb twinkle + subtle traveling warmth wave
-    float wave = fract(aHeight * 1.1 - uTime * 0.18);
-    float twinkle = 0.65 + 0.35 * sin(uTime * (2.2 + mod(aPhase * 5.0, 2.5)) + aPhase * 40.0);
-    vPulse = twinkle + smoothstep(0.14, 0.0, wave) * 0.65;
+    float wave = fract(aHeight * 1.05 - uTime * 0.16);
+    float twinkle = 0.68 + 0.32 * sin(uTime * (2.0 + mod(aPhase * 5.0, 2.4)) + aPhase * 40.0);
+    vPulse = twinkle + smoothstep(0.13, 0.0, wave) * 0.58;
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-    gl_PointSize = aSize * uPixelRatio * (0.85 + 0.25 * vPulse) * (175.0 / max(-mvPosition.z, 2.2));
-    gl_PointSize = clamp(gl_PointSize, 1.5, 22.0);
+    gl_PointSize = aSize * uPixelRatio * (0.85 + 0.22 * vPulse) * (170.0 / max(-mvPosition.z, 2.2));
+    gl_PointSize = clamp(gl_PointSize, 1.4, 20.0);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -177,21 +171,20 @@ export const treeLightsFragmentShader = /* glsl */ `
     float d = length(c);
     if (d > 0.5) discard;
 
-    // Realistic camera bokeh/filament bulb core + subtle optical starburst
-    float filament = smoothstep(0.2, 0.0, d);
-    float halo = exp(-d * 6.8);
-    float starburst = exp(-abs(c.x) * 28.0) * exp(-abs(c.y) * 5.5)
-                    + exp(-abs(c.y) * 28.0) * exp(-abs(c.x) * 5.5);
+    float filament = smoothstep(0.18, 0.0, d);
+    float halo = exp(-d * 7.2);
+    float starburst = exp(-abs(c.x) * 30.0) * exp(-abs(c.y) * 5.5)
+                    + exp(-abs(c.y) * 30.0) * exp(-abs(c.x) * 5.5);
 
-    vec3 bulbColor = mix(uPrimaryColor, uAccentColor, step(0.82, vPhase));
-    vec3 col = mix(bulbColor, vec3(1.0, 0.98, 0.92), filament * 0.72);
-    float alpha = (halo * 0.85 + filament * 0.6 + starburst * 0.22) * (vKind > 0.5 ? 0.58 : 0.96);
+    vec3 bulbColor = mix(uPrimaryColor, uAccentColor, step(0.84, vPhase));
+    vec3 col = mix(bulbColor, vec3(1.0, 0.98, 0.93), filament * 0.78);
+    float alpha = (halo * 0.82 + filament * 0.65 + starburst * 0.2) * (vKind > 0.5 ? 0.45 : 0.95);
 
-    gl_FragColor = vec4(col * (0.98 + vPulse * 0.52), alpha);
+    gl_FragColor = vec4(col * (0.95 + vPulse * 0.48), alpha);
   }
 `;
 
-// 5. Realistic Frosted Black-Ice Surface Overlay (layered seamlessly OVER Three.js Planar Reflector!)
+// Photorealistic Black-Ice Glaze with Anisotropic Specular Streaks & Natural Frost Drifts
 export const iceGlazeVertexShader = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldPos;
@@ -230,7 +223,7 @@ export const iceGlazeFragmentShader = /* glsl */ `
     float a = 0.5;
     for (int i = 0; i < 4; i++) {
       v += a * noise(p);
-      p *= 2.05;
+      p *= 2.04;
       a *= 0.5;
     }
     return v;
@@ -239,38 +232,38 @@ export const iceGlazeFragmentShader = /* glsl */ `
   void main() {
     float dist = length(vWorldPos.xz);
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
-    float fresnel = pow(1.0 - max(viewDir.y, 0.0), 3.2);
+    float fresnel = pow(1.0 - max(viewDir.y, 0.0), 3.4);
 
-    // Organic wind-dusted snow patches & micro ice scratches on black frozen ice
-    float n1 = fbm(vWorldPos.xz * 0.22);
-    float n2 = fbm(vWorldPos.xz * 1.35);
-    float scratches = smoothstep(0.68, 0.84, noise(vec2(vWorldPos.x * 2.5 + n1 * 4.0, vWorldPos.z * 0.35)));
-    float frostPatch = smoothstep(0.54, 0.82, n1 * 0.75 + n2 * 0.35);
+    float n1 = fbm(vWorldPos.xz * 0.19);
+    float n2 = fbm(vWorldPos.xz * 1.25);
+    float fineScratches = smoothstep(0.7, 0.86, noise(vec2(vWorldPos.x * 2.8 + n1 * 4.5, vWorldPos.z * 0.4)));
+    float frostPatch = smoothstep(0.56, 0.84, n1 * 0.72 + n2 * 0.36);
 
-    // Shoreline snow drift thickening naturally near radius 16..23
-    float shoreFrost = smoothstep(14.5, 22.0, dist);
-    float edgeFade = 1.0 - smoothstep(20.5, 23.5, dist);
+    // Anisotropic warm tree specular reflection shimmer across rough ice micro-ridges
+    float treeLine = exp(-abs(vWorldPos.x) * 0.22) * smoothstep(5.5, 19.5, vWorldPos.z);
+    float shimmerGlint = treeLine * smoothstep(0.42, 0.82, n2) * 0.36;
 
-    // Subtle deep glacial teal tint + moonlight/tree specular glaze
-    vec3 iceTint = vec3(0.06, 0.12, 0.22);
-    vec3 frostCol = mix(vec3(0.55, 0.7, 0.88), uPrimaryColor * 0.4 + vec3(0.65, 0.78, 0.94), exp(-dist * 0.14));
+    float shoreFrost = smoothstep(15.2, 22.4, dist);
+    float edgeFade = 1.0 - smoothstep(20.8, 23.8, dist);
 
-    vec3 col = mix(iceTint, frostCol, clamp(frostPatch * 0.45 + shoreFrost * 0.85, 0.0, 1.0));
-    col += vec3(0.75, 0.88, 1.0) * scratches * 0.18;
-    col += uAuroraA * fresnel * 0.16;
+    vec3 iceTint = vec3(0.04, 0.09, 0.18);
+    vec3 frostCol = mix(vec3(0.52, 0.66, 0.84), uPrimaryColor * 0.35 + vec3(0.62, 0.76, 0.92), exp(-dist * 0.15));
 
-    // Translucent over the real-time Reflector underneath so mirror reflection shines through!
-    float alpha = clamp(0.24 + frostPatch * 0.26 + shoreFrost * 0.65 + fresnel * 0.15, 0.0, 0.92) * edgeFade;
+    vec3 col = mix(iceTint, frostCol, clamp(frostPatch * 0.42 + shoreFrost * 0.85, 0.0, 1.0));
+    col += uPrimaryColor * shimmerGlint;
+    col += vec3(0.78, 0.9, 1.0) * fineScratches * 0.16;
+    col += uAuroraA * fresnel * 0.14;
+
+    // Keeps real-time planar mirror Reflector clearly visible underneath!
+    float alpha = clamp(0.18 + frostPatch * 0.24 + shoreFrost * 0.68 + fresnel * 0.14, 0.0, 0.92) * edgeFade;
     gl_FragColor = vec4(col, alpha);
   }
 `;
 
-// 6. Subtle Volumetric God-Ray Moonlight / Star Shafts
 export const godRayVertexShader = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vViewDir;
-
   void main() {
     vUv = uv;
     vec4 wp = modelMatrix * vec4(position, 1.0);
@@ -288,14 +281,14 @@ export const godRayFragmentShader = /* glsl */ `
   varying vec3 vViewDir;
 
   void main() {
-    float facing = pow(abs(dot(normalize(vNormal), normalize(vViewDir))), 2.0);
+    float facing = pow(abs(dot(normalize(vNormal), normalize(vViewDir))), 2.2);
     float vertical = smoothstep(0.0, 0.8, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
-    float rays = 0.65 + 0.35 * sin(vUv.x * 32.0 + uTime * 0.4);
-    gl_FragColor = vec4(uRayColor * 1.25, facing * vertical * rays * 0.085);
+    float rays = 0.65 + 0.35 * sin(vUv.x * 30.0 + uTime * 0.35);
+    gl_FragColor = vec4(uRayColor * 1.15, facing * vertical * rays * 0.065);
   }
 `;
 
-// 7. Photographic Bokeh Depth-of-Field Snowfall
+// Physically Lit NormalBlending Photographic Snowfall (Warm Golden Scatter Near Tree, Cool Moonlight Elsewhere!)
 export const snowVertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uPixelRatio;
@@ -307,31 +300,35 @@ export const snowVertexShader = /* glsl */ `
   attribute float aRandom;
   varying float vAlpha;
   varying float vBokeh;
+  varying float vWarmth;
 
   void main() {
     vec3 pos = position;
     float heightSpan = uBounds.y;
-    float yOffset = mod(pos.y - uTime * uFallSpeed * (0.58 + aRandom * 0.78) + heightSpan * 0.5, heightSpan) - heightSpan * 0.5;
+    float yOffset = mod(pos.y - uTime * uFallSpeed * (0.55 + aRandom * 0.78) + heightSpan * 0.5, heightSpan) - heightSpan * 0.5;
     pos.y = yOffset + heightSpan * 0.35;
 
-    float t = uTime * (0.38 + aRandom * 0.35);
-    pos.x += sin(t + aRandom * 18.0) * (0.85 + uWindStrength * 0.9) + uTime * uWindStrength * 0.32;
+    float t = uTime * (0.36 + aRandom * 0.34);
+    pos.x += sin(t + aRandom * 18.0) * (0.85 + uWindStrength * 0.9) + uTime * uWindStrength * 0.3;
     pos.x = mod(pos.x + uBounds.x * 0.5, uBounds.x) - uBounds.x * 0.5;
-    pos.z += cos(t * 0.75 + aRandom * 14.0) * 0.9;
+    pos.z += cos(t * 0.72 + aRandom * 14.0) * 0.88;
 
-    pos.x += uMouse.x * 1.25 * (0.3 + aRandom * 0.7);
-    pos.z += uMouse.y * 0.95 * (0.3 + aRandom * 0.7);
+    pos.x += uMouse.x * 1.2 * (0.3 + aRandom * 0.7);
+    pos.z += uMouse.y * 0.9 * (0.3 + aRandom * 0.7);
+
+    // Real physical light scattering: flakes close to the glowing tree catch warm amber light!
+    float distTree = length(pos - vec3(0.0, 5.5, 0.0));
+    vWarmth = exp(-distTree * 0.14);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-    float depth = max(-mvPosition.z, 1.6);
-    gl_PointSize = aScale * uPixelRatio * (120.0 / depth);
-    gl_PointSize = clamp(gl_PointSize, 1.1, 22.0);
+    float depth = max(-mvPosition.z, 2.0);
+    gl_PointSize = aScale * uPixelRatio * (105.0 / depth);
+    gl_PointSize = clamp(gl_PointSize, 1.0, 15.0);
 
-    // Flakes very close to the camera lens become soft cinematic out-of-focus bokeh circles
-    vBokeh = smoothstep(10.0, 2.5, depth);
-    float groundFade = smoothstep(-1.2, 2.2, pos.y);
+    vBokeh = smoothstep(8.5, 2.2, depth);
+    float groundFade = smoothstep(-0.8, 2.0, pos.y);
     float topFade = smoothstep(heightSpan * 0.85, heightSpan * 0.55, pos.y);
-    vAlpha = groundFade * topFade * (0.32 + 0.52 * aRandom) * (1.0 - vBokeh * 0.45);
+    vAlpha = groundFade * topFade * (0.36 + 0.5 * aRandom) * (1.0 - vBokeh * 0.52);
 
     gl_Position = projectionMatrix * mvPosition;
   }
@@ -339,22 +336,26 @@ export const snowVertexShader = /* glsl */ `
 
 export const snowFragmentShader = /* glsl */ `
   uniform vec3 uSnowTint;
+  uniform vec3 uWarmColor;
   varying float vAlpha;
   varying float vBokeh;
+  varying float vWarmth;
 
   void main() {
     vec2 uv = gl_PointCoord - 0.5;
     float dist = length(uv);
     if (dist > 0.5) discard;
-    float crisp = pow(smoothstep(0.5, 0.05, dist), 1.6);
-    float bokeh = smoothstep(0.5, 0.32, dist) * (0.65 + 0.35 * smoothstep(0.0, 0.36, dist));
+
+    float crisp = smoothstep(0.5, 0.14, dist);
+    float bokeh = smoothstep(0.5, 0.25, dist) * 0.72;
     float alpha = mix(crisp, bokeh, vBokeh) * vAlpha;
-    vec3 color = mix(uSnowTint, vec3(1.0), 0.75);
+
+    vec3 moonSnow = mix(uSnowTint, vec3(0.95, 0.98, 1.0), 0.6);
+    vec3 color = mix(moonSnow, uWarmColor, vWarmth * 0.65);
     gl_FragColor = vec4(color, alpha);
   }
 `;
 
-// 8. Fireworks, Sparks & Magic Trails
 export const burstParticleVertexShader = /* glsl */ `
   uniform float uPixelRatio;
   attribute float aSize;
@@ -385,18 +386,17 @@ export const burstParticleFragmentShader = /* glsl */ `
     float glow = exp(-d * 6.8);
     float sparkle = exp(-abs(c.x) * 26.0) * exp(-abs(c.y) * 6.0)
                   + exp(-abs(c.y) * 26.0) * exp(-abs(c.x) * 6.0);
-    gl_FragColor = vec4(vColor * 1.75, (glow + sparkle * 0.25) * vAlpha);
+    gl_FragColor = vec4(vColor * 1.7, (glow + sparkle * 0.25) * vAlpha);
   }
 `;
 
-// 9. Photographic ARRI-style Cinema Color Grade + Optical Vignette + Subtle Film Grain
 export const cinemaGradeShader = {
   uniforms: {
     tDiffuse: { value: null },
     uTime: { value: 0 },
-    uVignette: { value: 0.38 },
-    uChromatic: { value: 0.0011 },
-    uGrain: { value: 0.022 },
+    uVignette: { value: 0.36 },
+    uChromatic: { value: 0.001 },
+    uGrain: { value: 0.02 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -427,9 +427,8 @@ export const cinemaGradeShader = {
       float b = texture2D(tDiffuse, vUv - offset).b;
       vec3 col = vec3(r, g, b);
 
-      // Subtle S-curve photographic contrast & warm-highlight / cool-shadow split toning
-      col = pow(max(col, vec3(0.0)), vec3(1.03));
-      col += vec3(-0.004, 0.002, 0.012) * (1.0 - smoothstep(0.0, 0.45, dot(col, vec3(0.333))));
+      col = pow(max(col, vec3(0.0)), vec3(1.035));
+      col += vec3(-0.003, 0.002, 0.01) * (1.0 - smoothstep(0.0, 0.45, dot(col, vec3(0.333))));
 
       float vig = smoothstep(0.98, 0.3, dist);
       col *= mix(1.0 - uVignette, 1.0, vig);

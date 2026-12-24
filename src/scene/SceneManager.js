@@ -294,6 +294,7 @@ export class SceneManager {
     this.world.iceGlazeMat.uniforms.uPrimaryColor.value.lerp(t.primaryLight, rate);
     this.world.iceGlazeMat.uniforms.uAuroraA.value.lerp(t.auroraA, rate);
     this.world.snowMat.uniforms.uSnowTint.value.lerp(t.snowTint, rate);
+    this.world.snowMat.uniforms.uWarmColor.value.lerp(t.primaryLight, rate);
     this.world.treeGlowLight.color.lerp(t.primaryLight, rate);
     this.world.starLight.color.lerp(t.starColor, rate);
     this.world.starMeshMat.color.lerp(t.starColor, rate);
