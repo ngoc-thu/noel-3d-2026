@@ -8,7 +8,6 @@ import {
   Move3d,
   Flame,
   Compass,
-  MousePointerClick,
   Snowflake,
   Download,
   Shuffle,
@@ -31,7 +30,6 @@ const USED_ICONS = {
   Move3d,
   Flame,
   Compass,
-  MousePointerClick,
   Snowflake,
   Download,
   Shuffle,
@@ -43,7 +41,6 @@ const USED_ICONS = {
   X,
 };
 
-// Render Lucide icons (tree-shaken)
 createIcons({ icons: USED_ICONS });
 
 const BLESSINGS = [
@@ -61,7 +58,7 @@ const BLESSINGS = [
   },
   {
     title: 'Phép Màu Nhỏ Dành Riêng Cho Bạn',
-    text: 'Giữa nhịp sống vội vã, mong bạn có một đêm Noël thật chậm, thật ấm với tách cacao nóng, tiếng nhạc chuông và nụ cười rạng rỡ.',
+    text: 'Giữa nhịp sống vội vã, mong bạn có một đêm Noël thật chậm, thật ấm với tiếng nhạc giao hưởng và nụ cười rạng rỡ.',
   },
   {
     title: 'Ấm Áp Yêu Thương, Trọn Vẹn Bình An',
@@ -83,16 +80,14 @@ function showToast(message) {
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
 }
 
-// Initialize Procedural Audio
 const audio = new FestiveAudio();
 
-// Initialize 3D WebGL Scene
 const canvas = document.getElementById('webgl-canvas');
 const sceneManager = new SceneManager(canvas, {
   onGiftClick(giftId) {
     audio.playSparkleChime();
     selectBlessing(giftId % BLESSINGS.length, false);
-    showToast('🎁 Bạn vừa mở một hộp quà 3D bí mật!');
+    showToast('✦ Bạn vừa khai mở một hộp bảo vật 3D bí mật!');
   },
   onMagicClick() {
     audio.playSparkleChime();
@@ -102,7 +97,7 @@ const sceneManager = new SceneManager(canvas, {
   },
 });
 
-// Preloader smooth finish (hero stays crisp & immediately visible once preloader lifts)
+// Preloader smooth lift
 const preloader = document.getElementById('preloader');
 const preloaderBar = document.getElementById('preloader-progress');
 requestAnimationFrame(() => {
@@ -112,38 +107,57 @@ setTimeout(() => {
   preloader.classList.add('hidden');
 }, 420);
 
-// Custom Cursor Glow
+// Cursor Aura
 const cursorGlow = document.getElementById('cursor-glow');
-window.addEventListener('pointermove', (e) => {
-  cursorGlow.style.left = `${e.clientX}px`;
-  cursorGlow.style.top = `${e.clientY}px`;
-}, { passive: true });
+window.addEventListener(
+  'pointermove',
+  (e) => {
+    cursorGlow.style.left = `${e.clientX}px`;
+    cursorGlow.style.top = `${e.clientY}px`;
+  },
+  { passive: true }
+);
 
-// Scroll-linked 3D Camera Flight
+// Scroll-linked 5-Act 3D Camera Flight & Active Chapter Indicator
+const chapterDots = document.querySelectorAll('.chapter-dot');
+const sections = ['hero', 'atmosphere', 'gifts', 'wishes', 'finale'].map((id) =>
+  document.getElementById(id)
+);
+
 function updateScrollProgress() {
   const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
   const progress = window.scrollY / maxScroll;
   sceneManager.setScrollProgress(progress);
+
+  // Sync left chapter rail
+  const mid = window.scrollY + window.innerHeight * 0.45;
+  let activeId = 'hero';
+  sections.forEach((sec) => {
+    if (sec && sec.offsetTop <= mid) activeId = sec.id;
+  });
+  chapterDots.forEach((dot) => {
+    dot.classList.toggle('active', dot.dataset.chapter === activeId);
+  });
 }
 window.addEventListener('scroll', updateScrollProgress, { passive: true });
 updateScrollProgress();
 
-// GSAP Scroll Reveals for Editorial Panels
+// GSAP Scroll Reveals for Acts II - V
 document.querySelectorAll('.reveal-block').forEach((el) => {
   gsap.from(el, {
-    y: 42,
+    y: 36,
     opacity: 0,
-    duration: 0.9,
+    duration: 0.85,
     ease: 'power3.out',
     scrollTrigger: {
       trigger: el,
-      start: 'top 82%',
+      start: 'top 84%',
       once: true,
     },
   });
 });
 
-// Live Countdown to Christmas Day (25/12/2026 00:00:00 local)
+// Live Countdown to Christmas 2026
 const cdDays = document.getElementById('cd-days');
 const cdHours = document.getElementById('cd-hours');
 const cdMins = document.getElementById('cd-mins');
@@ -154,9 +168,8 @@ function updateCountdown() {
   const now = new Date();
   let target = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
 
-  // If it's currently Christmas Day (Dec 25)
   if (now.getMonth() === 11 && now.getDate() === 25) {
-    cdLabel.textContent = '🎄 Chúc Mừng Giáng Sinh 2026 — Đêm An Lành Đã Đến!';
+    cdLabel.textContent = '✦ CHÚC MỪNG GIÁNG SINH 2026 — ĐÊM AN LÀNH ĐÃ ĐẾN';
     cdDays.textContent = '25';
     cdHours.textContent = '12';
     cdMins.textContent = '20';
@@ -164,34 +177,28 @@ function updateCountdown() {
     return;
   }
 
-  // If past Dec 25, count down to next year's Christmas
   if (now > target) {
     target = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
-    cdLabel.textContent = `Đếm ngược tới Giáng Sinh ${target.getFullYear()}`;
+    cdLabel.textContent = `ĐẾM NGƯỢC TỚI GIÁNG SINH ${target.getFullYear()}`;
   }
 
   const diff = Math.max(0, target - now);
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const mins = Math.floor((diff / (1000 * 60)) % 60);
-  const secs = Math.floor((diff / 1000) % 60);
-
-  cdDays.textContent = String(days).padStart(2, '0');
-  cdHours.textContent = String(hours).padStart(2, '0');
-  cdMins.textContent = String(mins).padStart(2, '0');
-  cdSecs.textContent = String(secs).padStart(2, '0');
+  cdDays.textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+  cdHours.textContent = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+  cdMins.textContent = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+  cdSecs.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
 }
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-// Audio Controls (Navbar + HUD Dock)
+// Audio Controls
 const navAudioBtn = document.getElementById('nav-audio-btn');
 const dockAudioBtn = document.getElementById('dock-audio');
 
 function syncAudioUI(playing) {
   navAudioBtn.classList.toggle('active', playing);
   dockAudioBtn.classList.toggle('active', playing);
-  navAudioBtn.querySelector('span').textContent = playing ? 'Đang Phát' : 'Nhạc Hộp';
+  navAudioBtn.querySelector('span').textContent = playing ? 'Đang Phát' : 'Giao Hưởng';
   dockAudioBtn.innerHTML = `<i data-lucide="${playing ? 'volume-2' : 'volume-x'}"></i>`;
   createIcons({ icons: USED_ICONS, nameAttr: 'data-lucide' });
 }
@@ -199,12 +206,12 @@ function syncAudioUI(playing) {
 function handleToggleAudio() {
   const playing = audio.toggleMusic();
   syncAudioUI(playing);
-  showToast(playing ? '🎵 Đang phát Nhạc Hộp Đêm Thánh Vô Cùng' : '🔇 Đã tạm tắt nhạc hộp');
+  showToast(playing ? '🎵 Đang hòa tấu Bản Giao Hưởng Đêm Đông' : '🔇 Đã tạm tắt nhạc');
 }
 navAudioBtn.addEventListener('click', handleToggleAudio);
 dockAudioBtn.addEventListener('click', handleToggleAudio);
 
-// Lighting Theme Switcher
+// Lighting Themes
 const themeButtons = document.querySelectorAll('.theme-card');
 themeButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -213,13 +220,13 @@ themeButtons.forEach((btn) => {
     btn.classList.add('active');
     sceneManager.setTheme(themeKey);
     audio.playSparkleChime();
-    showToast(`✨ Đã chuyển ánh sáng: ${btn.querySelector('strong').textContent}`);
+    showToast(`✦ Ánh sáng đã chuyển sang: ${btn.querySelector('strong').textContent}`);
   });
 });
 
-// Snow Intensity Controls
+// Snow Intensity
 const snowModes = ['light', 'normal', 'blizzard'];
-const snowLabels = { light: 'Nhẹ Nhàng', normal: 'Mơ Màng', blizzard: 'Bão Tuyết ❄️' };
+const snowLabels = { light: 'Phiêu Bồng', normal: 'Lãng Mạn', blizzard: 'Bão Tuyết ❄️' };
 let snowIdx = 1;
 const snowSegBtns = document.querySelectorAll('#snow-mode-group .seg-btn');
 const dockSnowBtn = document.getElementById('dock-snow');
@@ -229,18 +236,12 @@ function applySnowMode(mode) {
   sceneManager.setSnowMode(mode);
   snowSegBtns.forEach((b) => b.classList.toggle('active', b.dataset.snow === mode));
   dockSnowBtn.classList.toggle('active', mode === 'blizzard');
-  showToast(`❄️ Chế độ tuyết rơi: ${snowLabels[mode]}`);
+  showToast(`❄️ Vũ điệu tuyết: ${snowLabels[mode]}`);
 }
+snowSegBtns.forEach((btn) => btn.addEventListener('click', () => applySnowMode(btn.dataset.snow)));
+dockSnowBtn.addEventListener('click', () => applySnowMode(snowModes[(snowIdx + 1) % snowModes.length]));
 
-snowSegBtns.forEach((btn) => {
-  btn.addEventListener('click', () => applySnowMode(btn.dataset.snow));
-});
-dockSnowBtn.addEventListener('click', () => {
-  const next = snowModes[(snowIdx + 1) % snowModes.length];
-  applySnowMode(next);
-});
-
-// Interactive 3D Gifts & Blessings
+// Gifts & Blessings
 const blessingTitle = document.getElementById('blessing-title');
 const blessingText = document.getElementById('blessing-text');
 const cardTitleInput = document.getElementById('card-title-input');
@@ -268,18 +269,16 @@ function selectBlessing(idx, trigger3D = true) {
 
 document.querySelectorAll('.gift-chip').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const id = Number(btn.dataset.gift);
-    selectBlessing(id, true);
-    showToast(`🎁 Đã mở ${btn.textContent.trim()}!`);
+    selectBlessing(Number(btn.dataset.gift), true);
+    showToast(`✦ Đã khai mở ${btn.textContent.trim()}`);
   });
 });
 
 document.getElementById('random-gift-btn').addEventListener('click', () => {
-  const next = (currentBlessingIdx + 1 + Math.floor(Math.random() * 3)) % BLESSINGS.length;
-  selectBlessing(next, true);
+  selectBlessing((currentBlessingIdx + 1 + Math.floor(Math.random() * 3)) % BLESSINGS.length, true);
 });
 
-// Greeting Card Modal & PNG Download
+// Greeting Card Modal
 const cardModal = document.getElementById('card-modal');
 document.getElementById('open-card-modal-btn').addEventListener('click', () => {
   cardModal.classList.add('open');
@@ -295,21 +294,21 @@ cardModal.addEventListener('click', (e) => {
     cardModal.setAttribute('aria-hidden', 'true');
   }
 });
-
 document.getElementById('download-card-btn').addEventListener('click', () => {
-  const title = cardTitleInput.value.trim() || 'Merry Christmas 2026';
-  const message = cardMsgInput.value.trim() || 'Chúc bạn một mùa Giáng Sinh an lành!';
-  const sender = document.getElementById('card-sender-input').value.trim() || 'Lumière Noël 2026';
-  downloadGreetingCard({ title, message, sender });
+  downloadGreetingCard({
+    title: cardTitleInput.value.trim() || 'Merry Christmas 2026',
+    message: cardMsgInput.value.trim() || 'Chúc bạn một mùa Giáng Sinh an lành!',
+    sender: document.getElementById('card-sender-input').value.trim() || 'Lumière Noël 2026',
+  });
   audio.playWishLaunch();
-  showToast('🎨 Đã tải thiệp Giáng Sinh PNG chất lượng cao!');
+  showToast('🎨 Đã tải thiệp nghệ thuật Noël 2026 (PNG)');
 });
 
 // Wish Lantern Launcher
 const wishForm = document.getElementById('wish-form');
 const wishChips = document.getElementById('wish-chips');
 const wishCounter = document.getElementById('wish-counter');
-let lanternCount = 8;
+let lanternCount = 12;
 
 wishForm.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -322,28 +321,28 @@ wishForm.addEventListener('submit', (e) => {
   audio.playWishLaunch();
 
   lanternCount += 1;
-  wishCounter.textContent = `${lanternCount} đèn lồng`;
+  wishCounter.textContent = `${lanternCount} thiên đăng`;
 
   const pill = document.createElement('span');
   pill.className = 'wish-pill';
-  pill.textContent = `🏮 ${text} — ${name}`;
+  pill.textContent = `✦ ${text} — ${name}`;
   wishChips.prepend(pill);
 
   document.getElementById('wish-input').value = '';
-  showToast('🏮 Đèn lồng ước nguyện 3D của bạn đang bay lên bầu trời!');
+  showToast('✦ Thiên đăng ước nguyện 3D của bạn đang bay lên vòm trời!');
 });
 
 // Fireworks Triggers
 function triggerFireworks(salvoCount = 4) {
   audio.ensureContext();
   sceneManager.launchFireworksSalvo(salvoCount);
-  showToast('🎆 Pháo hoa Giáng Sinh 3D rực sáng bầu trời!');
+  showToast('🎆 Đại tiệc pháo hoa 3D rực sáng thung lũng!');
 }
 document.getElementById('nav-firework-btn').addEventListener('click', () => triggerFireworks(4));
 document.getElementById('dock-firework').addEventListener('click', () => triggerFireworks(3));
 document.getElementById('finale-firework-btn').addEventListener('click', () => triggerFireworks(6));
 
-// Free Explore 360° Mode Toggle
+// 360° Explore Mode
 const dockExploreBtn = document.getElementById('dock-explore');
 let isExploreMode = false;
 
@@ -352,7 +351,7 @@ function setExploreMode(enabled) {
   document.body.classList.toggle('explore-mode', enabled);
   dockExploreBtn.classList.toggle('active', enabled);
   sceneManager.setFreeExplore(enabled);
-  showToast(enabled ? '🧭 Đã bật chế độ xoay 3D tự do 360°' : '✨ Đã quay lại chế độ dẫn chuyện');
+  showToast(enabled ? '🧭 Chế độ Triển Lãm Tự Do 360°' : '✦ Đã quay lại hành trình dẫn chuyện');
 }
 
 dockExploreBtn.addEventListener('click', () => setExploreMode(!isExploreMode));
