@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lumière Noël 2026 — Đêm Giáng Sinh 3D Diệu Kỳ</title>
+    <meta
+      name="description"
+      content="Trải nghiệm không gian Giáng Sinh 3D tương tác thời gian thực với Bắc Cực Quang, cây thông ánh sáng, thả đèn ước nguyện và pháo hoa WebGL."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Full-Viewport Interactive 3D WebGL Stage -->
+    <canvas id="webgl-canvas" aria-label="Cảnh quan Giáng Sinh 3D tương tác"></canvas>
+
+    <!-- Subtle Custom Cursor Glow -->
+    <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+    <!-- Cinematic Preloader -->
+    <div class="preloader" id="preloader">
+      <div class="preloader-inner">
+        <div class="preloader-star">✦</div>
+        <p class="preloader-brand">LUMIÈRE NOËL • 2026</p>
+        <div class="preloader-bar">
+          <div class="preloader-progress" id="preloader-progress"></div>
+        </div>
+        <p class="preloader-hint">Đang thắp sáng đêm Giáng Sinh 3D...</p>
+      </div>
+    </div>
+
+    <!-- Floating Glass Navigation -->
+    <nav class="top-nav" id="top-nav">
+      <a href="#hero" class="brand-mark">
+        <span class="brand-star">✦</span>
+        <span>LUMIÈRE <em>NOËL</em></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#hero">Khởi Đầu</a>
+        <a href="#atmosphere">Ánh Sáng 3D</a>
+        <a href="#gifts">Hộp Quà</a>
+        <a href="#wishes">Ước Nguyện</a>
+        <a href="#finale">Pháo Hoa</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="pill-btn ghost-btn" id="nav-audio-btn" type="button" title="Bật/Tắt nhạc hộp Giáng Sinh">
+          <i data-lucide="music"></i>
+          <span>Nhạc Hộp</span>
+        </button>
+        <button class="pill-btn gold-btn" id="nav-firework-btn" type="button">
+          <i data-lucide="sparkles"></i>
+          <span>Bắn Pháo Hoa</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Free-Explore Exit Banner (visible only in 3D Orbit Explore Mode) -->
+    <div class="explore-banner" id="explore-banner">
+      <span><i data-lucide="move-3d"></i> Chế độ Khám Phá 3D Tự Do — Kéo chuột để xoay, cuộn để thu phóng, bấm vào hộp quà dưới gốc cây!</span>
+      <button class="pill-btn gold-btn" id="exit-explore-btn" type="button">Quay lại trang</button>
+    </div>
+
+    <!-- Scroll-Driven Editorial Content -->
+    <main class="content-layer" id="content-layer">
+      <!-- SECTION 1: HERO -->
+      <section class="story-section hero-section" id="hero">
+        <div class="section-grid">
+          <div class="editorial-card hero-card">
+            <div class="eyebrow">
+              <span class="pulse-dot"></span>
+              <span>ĐÊM GIÁNG SINH • 24 – 25 THÁNG 12, 2026</span>
+            </div>
+
+            <h1 class="display-title">
+              Đêm Giáng Sinh<br />
+              <span class="gold-italic">Diệu Kỳ 3D</span>
+            </h1>
+
+            <p class="lead-copy">
+              Bước vào thung lũng tuyết rơi giữa lòng Bắc Cực Quang. Chạm vào không gian để tạo bụi sao,
+              mở hộp quà bí mật dưới gốc cây thông và gửi ước nguyện bay lên bầu trời đêm.
+            </p>
+
+            <!-- Real-time Countdown -->
+            <div class="countdown-box" id="countdown-box">
+              <div class="countdown-label" id="countdown-label">Đếm ngược tới Khoảnh Khắc Giáng Sinh 2026</div>
+              <div class="countdown-grid" id="countdown-grid">
+                <div class="time-unit">
+                  <span class="time-val" id="cd-days">00</span>
+                  <span class="time-tag">Ngày</span>
+                </div>
+                <span class="time-sep">:</span>
+                <div class="time-unit">
+                  <span class="time-val" id="cd-hours">00</span>
+                  <span class="time-tag">Giờ</span>
+                </div>
+                <span class="time-sep">:</span>
+                <div class="time-unit">
+                  <span class="time-val" id="cd-mins">00</span>
+                  <span class="time-tag">Phút</span>
+                </div>
+                <span class="time-sep">:</span>
+                <div class="time-unit">
+                  <span class="time-val" id="cd-secs">00</span>
+                  <span class="time-tag">Giây</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cta-row">
+              <a href="#wishes" class="pill-btn gold-btn lg-btn">
+                <i data-lucide="flame"></i>
+                <span>Thả Đèn Ước Nguyện</span>
+              </a>
+              <button class="pill-btn ghost-btn lg-btn" id="hero-explore-btn" type="button">
+                <i data-lucide="compass"></i>
+                <span>Xoay Tự Do 360°</span>
+              </button>
+            </div>
+
+            <p class="micro-hint">
+              <i data-lucide="mouse-pointer-click"></i>
+              Mẹo: Bấm bất kỳ đâu trên nền trời 3D để tạo tia sao phép thuật
+            </p>
+          </div>
+        </div>
+
+        <div class="scroll-cue">
+          <span>Cuộn xuống để bay qua xứ sở mùa đông</span>
+          <div class="scroll-line"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ATMOSPHERE & LIGHTING MODES -->
+      <section class="story-section align-right" id="atmosphere">
+        <div class="section-grid right-grid">
+          <div class="editorial-card glass-panel reveal-block">
+            <div class="eyebrow">
+              <span>01 / BẢN GIAO HƯỞNG ÁNH SÁNG</span>
+            </div>
+            <h2 class="section-title">
+              Biến Hóa Sắc Màu<br />
+              <span class="gold-italic">Xứ Sở Tuyết Trắng</span>
+            </h2>
+            <p class="body-copy">
+              Hơn 3.600 bông tuyết GPU, dải lụa Bắc Cực Quang shader thời gian thực và 920 đốm đèn xoắn ốc quanh cây thông.
+              Chọn ngay một sắc thái ánh sáng để biến đổi toàn bộ không gian 3D trước mắt bạn.
+            </p>
+
+            <div class="theme-grid" id="theme-grid">
+              <button class="theme-card active interactive-card" data-theme="gold" type="button">
+                <span class="swatch swatch-gold"></span>
+                <div class="theme-info">
+                  <strong>Hoàng Kim Cổ Điển</strong>
+                  <small>Vàng Champagne & Đỏ Nhung</small>
+                </div>
+              </button>
+
+              <button class="theme-card interactive-card" data-theme="aurora" type="button">
+                <span class="swatch swatch-aurora"></span>
+                <div class="theme-info">
+                  <strong>Bắc Cực Quang</strong>
+                  <small>Ngọc Lục Bảo & Lam Băng</small>
+                </div>
+              </button>
+
+              <button class="theme-card interactive-card" data-theme="rose" type="button">
+                <span class="swatch swatch-rose"></span>
+                <div class="theme-info">
+                  <strong>Hồng Phấn Champagne</strong>
+                  <small>Hồng Thạch Anh & Ánh Vàng</small>
+                </div>
+              </button>
+
+              <button class="theme-card interactive-card" data-theme="frost" type="button">
+                <span class="swatch swatch-frost"></span>
+                <div class="theme-info">
+                  <strong>Đêm Tuyết Băng Giá</strong>
+                  <small>Pha Lê Bạc & Xanh Saphire</small>
+                </div>
+              </button>
+            </div>
+
+            <div class="weather-strip">
+              <span class="strip-label"><i data-lucide="snowflake"></i> Cường độ tuyết rơi:</span>
+              <div class="segment-group" id="snow-mode-group">
+                <button class="seg-btn" data-snow="light" type="button">Nhẹ Nhàng</button>
+                <button class="seg-btn active" data-snow="normal" type="button">Mơ Màng</button>
+                <button class="seg-btn" data-snow="blizzard" type="button">Bão Tuyết</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: INTERACTIVE 3D GIFTS & GREETING CARD -->
+      <section class="story-section" id="gifts">
+        <div class="section-grid">
+          <div class="editorial-card glass-panel reveal-block">
+            <div class="eyebrow">
+              <span>02 / MÓN QUÀ DƯỚI GỐC THÔNG</span>
+            </div>
+            <h2 class="section-title">
+              Mở Hộp Quà Bí Mật<br />
+              <span class="gold-italic">&amp; Tạo Thiệp Noël</span>
+            </h2>
+            <p class="body-copy">
+              Bên cạnh ngôi nhà gỗ Bắc Âu ấm áp ánh lửa, những hộp quà 3D đang chờ bạn khám phá.
+              Hãy <strong>chạm trực tiếp vào hộp quà 3D</strong> trong cảnh hoặc chọn một hộp quà dưới đây để nhận lời chúc và tải thiệp chất lượng cao.
+            </p>
+
+            <div class="gift-picker-grid">
+              <button class="gift-chip interactive-card" data-gift="0" type="button">
+                <span class="gift-icon">🎁</span>
+                <span>Hộp Đỏ Nhung</span>
+              </button>
+              <button class="gift-chip interactive-card" data-gift="1" type="button">
+                <span class="gift-icon">🎄</span>
+                <span>Hộp Ngọc Lục Bảo</span>
+              </button>
+              <button class="gift-chip interactive-card" data-gift="2" type="button">
+                <span class="gift-icon">✨</span>
+                <span>Hộp Xanh Hoàng Gia</span>
+              </button>
+              <button class="gift-chip interactive-card" data-gift="4" type="button">
+                <span class="gift-icon">🌟</span>
+                <span>Hộp Vàng Kim Cương</span>
+              </button>
+            </div>
+
+            <div class="featured-blessing" id="featured-blessing">
+              <div class="blessing-tag">LỜI CHÚC ĐƯỢC CHỌN</div>
+              <h3 id="blessing-title">An Lành &amp; Rực Rỡ Như Ánh Sao Đêm</h3>
+              <p id="blessing-text">
+                Chúc bạn một mùa Giáng Sinh thật ấm áp bên những người thương yêu, mọi dự định năm mới đều tỏa sáng và tràn đầy phép màu.
+              </p>
+              <div class="blessing-actions">
+                <button class="pill-btn gold-btn" id="open-card-modal-btn" type="button">
+                  <i data-lucide="download"></i>
+                  <span>Tùy Chỉnh &amp; Tải Thiệp PNG</span>
+                </button>
+                <button class="pill-btn ghost-btn" id="random-gift-btn" type="button">
+                  <i data-lucide="shuffle"></i>
+                  <span>Mở Hộp Khác</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: WISH SKY LANTERNS -->
+      <section class="story-section align-right" id="wishes">
+        <div class="section-grid right-grid">
+          <div class="editorial-card glass-panel reveal-block">
+            <div class="eyebrow">
+              <span>03 / BẦU TRỜI ĐÈN ƯỚC NGUYỆN 3D</span>
+            </div>
+            <h2 class="section-title">
+              Thả Điều Ước Bay Lên<br />
+              <span class="gold-italic">Dải Bắc Cực Quang</span>
+            </h2>
+            <p class="body-copy">
+              Viết điều ước Giáng Sinh của riêng bạn và nhấn nút — một chiếc đèn lồng ánh sáng 3D thực thụ sẽ bay bổng ngay giữa không gian sao đêm.
+            </p>
+
+            <form class="wish-form" id="wish-form">
+              <div class="input-row">
+                <input
+                  type="text"
+                  id="wish-name"
+                  placeholder="Tên của bạn (tuỳ chọn)..."
+                  maxlength="28"
+                />
+              </div>
+              <div class="input-row">
+                <textarea
+                  id="wish-input"
+                  rows="2"
+                  placeholder="Nhập điều ước Giáng Sinh 2026 của bạn..."
+                  maxlength="120"
+                  required
+                ></textarea>
+              </div>
+              <button class="pill-btn gold-btn full-btn" type="submit">
+                <i data-lucide="send"></i>
+                <span>Thả Đèn Lồng 3D Lên Trời Đêm</span>
+              </button>
+            </form>
+
+            <div class="wish-wall">
+              <div class="wish-wall-header">
+                <span>Những điều ước đang tỏa sáng</span>
+                <span class="wish-counter" id="wish-counter">8 đèn lồng</span>
+              </div>
+              <div class="wish-chips" id="wish-chips">
+                <span class="wish-pill">✨ Chúc gia đình luôn bình an, khỏe mạnh — Minh Anh</span>
+                <span class="wish-pill">🎄 Năm 2027 bùng nổ thành công mới! — Ngọc Tiến</span>
+                <span class="wish-pill">❄️ Một mùa đông thật ấm áp và hạnh phúc — Thảo Vy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: FINALE FIREWORKS -->
+      <section class="story-section finale-section" id="finale">
+        <div class="finale-box reveal-block">
+          <p class="eyebrow centered-eyebrow">MERRY CHRISTMAS &amp; HAPPY NEW YEAR 2027</p>
+          <h2 class="finale-title">
+            Thắp Sáng Đêm <span class="gold-italic">An Lành</span>
+          </h2>
+          <p class="finale-copy">
+            Cùng khép lại hành trình bằng màn pháo hoa 3D rực rỡ giữa thung lũng tuyết rơi,
+            hoặc bật chế độ xoay 360° để chiêm ngưỡng từng góc nhỏ của thế giới Giáng Sinh này.
+          </p>
+          <div class="cta-row centered-cta">
+            <button class="pill-btn gold-btn lg-btn" id="finale-firework-btn" type="button">
+              <i data-lucide="sparkles"></i>
+              <span>Bắn Đại Tiệc Pháo Hoa 3D</span>
+            </button>
+            <button class="pill-btn ghost-btn lg-btn" id="finale-explore-btn" type="button">
+              <i data-lucide="orbit"></i>
+              <span>Khám Phá Tự Do 360°</span>
+            </button>
+          </div>
+          <footer class="mini-footer">
+            <span>Lumière Noël 2026 • Built with Three.js, Custom GLSL Shaders &amp; Web Audio</span>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Bottom-Right Interactive Control Dock -->
+    <div class="hud-dock" id="hud-dock" aria-label="Bảng điều khiển nhanh 3D">
+      <button class="dock-btn" id="dock-audio" type="button" title="Nhạc hộp Giáng Sinh">
+        <i data-lucide="volume-x" id="dock-audio-icon"></i>
+      </button>
+      <button class="dock-btn" id="dock-snow" type="button" title="Đổi cường độ tuyết">
+        <i data-lucide="cloud-snow"></i>
+      </button>
+      <button class="dock-btn" id="dock-firework" type="button" title="Bắn pháo hoa 3D">
+        <i data-lucide="sparkles"></i>
+      </button>
+      <button class="dock-btn" id="dock-explore" type="button" title="Chế độ xoay 3D 360°">
+        <i data-lucide="move-3d"></i>
+      </button>
+    </div>
+
+    <!-- Custom Greeting Card Download Modal -->
+    <div class="modal-backdrop" id="card-modal" aria-hidden="true">
+      <div class="modal-card">
+        <button class="modal-close" id="close-card-modal" type="button" aria-label="Đóng">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="eyebrow">THIỆP GIÁNG SINH ĐỘC BẢN</div>
+        <h3 class="modal-title">Tạo Thiệp <span class="gold-italic">Noël 2026</span></h3>
+
+        <div class="modal-fields">
+          <label>
+            <span>Tiêu đề thiệp</span>
+            <input type="text" id="card-title-input" value="An Lành & Rực Rỡ Như Ánh Sao Đêm" maxlength="54" />
+          </label>
+          <label>
+            <span>Lời chúc thân thương</span>
+            <textarea id="card-msg-input" rows="3" maxlength="200">Chúc bạn một mùa Giáng Sinh thật ấm áp bên những người thương yêu, mọi dự định năm mới đều tỏa sáng và tràn đầy phép màu.</textarea>
+          </label>
+          <label>
+            <span>Người gửi</span>
+            <input type="text" id="card-sender-input" value="Từ trái tim ấm áp • Noël 2026" maxlength="40" />
+          </label>
+        </div>
+
+        <button class="pill-btn gold-btn full-btn" id="download-card-btn" type="button">
+          <i data-lucide="download"></i>
+          <span>Tải Thiệp Chất Lượng Cao (PNG)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

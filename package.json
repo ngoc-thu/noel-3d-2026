@@ -1,0 +1,20 @@
+{
+  "name": "noel-3d-2026",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lumière Noël 2026 — Interactive 3D WebGL Christmas Landing Page",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "lucide": "^0.468.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.3"
+  }
+}
